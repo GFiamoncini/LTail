@@ -27,3 +27,8 @@ autorizar o seu (`tailscale set --operator=<usuário>`), com a senha pedida pelo
 "operator" vale também para o comando `tailscale` no terminal. Para desfazer: `sudo tailscale set --operator=`.
 
 Atalhos: Ctrl+F filtra, F5 atualiza.
+
+## Licença
+
+[GPL-3.0](LICENSE). Os ícones da fonte `LTail Glifos` são da Fluent UI System Icons (MIT, licença em
+`src/LTail/Assets/Fontes`).
