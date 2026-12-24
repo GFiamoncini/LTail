@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:LTail.Controls" xmlns:vm="using:LTail.ViewModels" xmlns:v="using:LTail.Views"
+             x:Class="LTail.Views.PreferenciasView" x:DataType="vm:JanelaViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="22,18,22,14">
+      <TextBlock Classes="titulo" Text="Preferências" Margin="0,0,0,14" />
+      <ItemsControl ItemsSource="{Binding Preferencias}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PreferenciaVm"><v:LinhaDePreferencia /></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="linha">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="nome" Text="Nome deste computador na rede" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="azul" Margin="8,0,0,0" Command="{Binding SalvarHostnameCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Salvar}" Texto="Salvar" />
+            </Button>
+            <TextBox Name="Hostname" Text="{Binding Hostname}" Watermark="vazio: usa o nome do sistema" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="linha">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="nome" Text="Redes locais anunciadas" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="azul" Margin="8,0,0,0" Command="{Binding SalvarRotasCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Salvar}" Texto="Salvar" />
+            </Button>
+            <TextBox Name="Rotas" Text="{Binding Rotas}" Watermark="192.168.1.0/24" />
+          </DockPanel>
+          <TextBlock Classes="dica" Text="Os outros dispositivos alcançam estas redes por este computador. Separe por vírgula; precisam ser aprovadas no painel do Tailscale." />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="sectionTitle" Text="APARÊNCIA" Margin="0,8,0,6" />
+      <!-- sem o AutoScroll: a lista puxava a tela até ela, e as Preferências abriam no fim -->
+      <ListBox Classes="segmento" AutoScrollToSelectedItem="False" ItemsSource="{Binding NomesDosTemas}" SelectedIndex="{Binding Tema}">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+      </ListBox>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

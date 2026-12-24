@@ -1,0 +1,16 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LTail.App"
+             Name="LTail"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme>
+      <!-- o destaque dos controles do Fluent (interruptor, foco) no azul do tema -->
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#4F8CFF" />
+        <ColorPaletteResources x:Key="Light" Accent="#1F6FEB" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://LTail/Styles/Theme.axaml" />
+  </Application.Styles>
+</Application>

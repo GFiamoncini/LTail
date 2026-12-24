@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:LTail.Controls" xmlns:vm="using:LTail.ViewModels" xmlns:v="using:LTail.Views"
+             x:Class="LTail.Views.SaidaView" x:DataType="vm:JanelaViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="22,18,22,14">
+      <TextBlock Classes="titulo" Text="Nó de saída" />
+      <TextBlock Classes="dica" Text="Manda a internet deste computador por outro dispositivo da rede, como uma VPN comum." Margin="0,4,0,14" />
+
+      <Border Classes="linha">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="pilula cinza" Command="{Binding SairDiretoCommand}" IsVisible="{Binding UsaSaida}" Margin="12,0,0,0">
+            <c:ComIcone Glifo="{x:Static c:Glifos.Fechar}" Texto="Parar de usar" />
+          </Button>
+          <TextBlock DockPanel.Dock="Left" Classes="glifo azul" FontSize="20" Text="{x:Static c:Glifos.Saida}" Margin="0,0,14,0" />
+          <TextBlock Text="{Binding TextoDaSaida}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <TextBlock Classes="sectionTitle" Text="DISPONÍVEIS" Margin="0,8,0,6" />
+      <ItemsControl ItemsSource="{Binding NosDeSaida}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DispositivoVm">
+            <Border Classes="linha">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Ellipse Classes="estado" Classes.ligado="{Binding Online}" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="nome" Text="{Binding Nome}" />
+                  <TextBlock Classes="dim" FontSize="12" Text="{Binding Detalhe}" />
+                </StackPanel>
+                <Panel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Classes="azul" Text="em uso" IsVisible="{Binding EhSaida}" />
+                  <Button Classes="pilula verde" IsVisible="{Binding !EhSaida}" IsEnabled="{Binding Online}" Content="Usar"
+                          Command="{Binding $parent[v:SaidaView].((vm:JanelaViewModel)DataContext).UsarSaidaCommand}" CommandParameter="{Binding}" />
+                </Panel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="dica" IsVisible="{Binding SemNosDeSaida}" Margin="0,0,0,12"
+                 Text="Nenhum dispositivo se oferece como nó de saída. No Linux, rode nele “sudo tailscale set --advertise-exit-node” e aprove no painel do Tailscale." />
+
+      <TextBlock Classes="sectionTitle" Text="OPÇÕES" Margin="0,8,0,6" />
+      <v:LinhaDePreferencia DataContext="{Binding AcessoALan}" />
+      <v:LinhaDePreferencia DataContext="{Binding OferecerSaida}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

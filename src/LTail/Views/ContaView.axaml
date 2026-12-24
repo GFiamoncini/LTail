@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:LTail.Controls" xmlns:vm="using:LTail.ViewModels" xmlns:v="using:LTail.Views"
+             x:Class="LTail.Views.ContaView" x:DataType="vm:JanelaViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="22,18,22,14">
+      <TextBlock Classes="titulo" Text="Conta" Margin="0,0,0,14" />
+      <Border Classes="linha" IsVisible="{Binding TemConta}">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Classes="glifo azul" FontSize="22" Text="{x:Static c:Glifos.Conta}" Margin="0,0,14,0" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Classes="nome" Text="{Binding NomeDoUsuario}" />
+              <TextBlock Classes="dim" FontSize="12" Text="{Binding LoginDoUsuario}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="dica" Text="{Binding ValidadeDaChave}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="pilula azul" Command="{Binding AbrirPainelCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Abrir}" Texto="Painel do Tailscale" />
+            </Button>
+            <Button Classes="pilula verde" Command="{Binding AdicionarContaCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Adicionar}" Texto="Entrar em outra conta…" />
+            </Button>
+            <Button Classes="pilula vermelho" Command="{Binding SairDaContaCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Sair}" Texto="Sair da conta…" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Border Classes="faixa" Margin="0,0,0,8" IsVisible="{Binding TemAtualizacao}">
+        <TextBlock Text="{Binding Atualizacao}" />
+      </Border>
+
+      <StackPanel IsVisible="{Binding TemOutrasContas}">
+        <TextBlock Classes="sectionTitle" Text="CONTAS NESTE COMPUTADOR" Margin="0,8,0,6" />
+        <ItemsControl ItemsSource="{Binding Contas}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:Conta">
+              <Border Classes="linha">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="nome" Text="{Binding Nome}" />
+                    <TextBlock Classes="dim" FontSize="12" Text="{Binding Rede}" />
+                  </StackPanel>
+                  <Panel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Classes="azul" Text="em uso" IsVisible="{Binding EmUso}" />
+                    <Button Classes="pilula verde" IsVisible="{Binding !EmUso}"
+                            Command="{Binding $parent[v:ContaView].((vm:JanelaViewModel)DataContext).TrocarContaCommand}" CommandParameter="{Binding}">
+                      <c:ComIcone Glifo="{x:Static c:Glifos.Trocar}" Texto="Usar" />
+                    </Button>
+                  </Panel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

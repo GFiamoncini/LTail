@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:LTail.Controls" xmlns:vm="using:LTail.ViewModels" xmlns:v="using:LTail.Views"
+             x:Class="LTail.Views.LinhaDePreferencia" x:DataType="vm:PreferenciaVm">
+  <Border Classes="linha">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="2" VerticalAlignment="Center">
+        <TextBlock Classes="nome" Text="{Binding Titulo}" />
+        <TextBlock Classes="dica" Text="{Binding Descricao}" />
+      </StackPanel>
+      <!-- os -12 tiram a folga do texto ligado/desligado, que não há: alinha com os botões -->
+      <ToggleSwitch Grid.Column="1" Margin="16,0,-12,0" IsChecked="{Binding Ligada}" IsEnabled="{Binding Livre}" />
+    </Grid>
+  </Border>
+</UserControl>

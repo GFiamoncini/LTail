@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:LTail.Controls" xmlns:vm="using:LTail.ViewModels" xmlns:v="using:LTail.Views"
+             x:Class="LTail.Views.ArquivosView" x:DataType="vm:JanelaViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="22,18,22,14">
+      <TextBlock Classes="titulo" Text="Arquivos" />
+      <TextBlock Classes="dica" Text="O Taildrop manda arquivos direto entre os dispositivos da rede, sem passar por nuvem." Margin="0,4,0,14" />
+
+      <Border Classes="linha" IsVisible="{Binding Enviando}">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="pilula cinza" Content="Cancelar" Command="{Binding CancelarEnvioCommand}" />
+            <TextBlock Text="{Binding TextoDoEnvio}" VerticalAlignment="Center" />
+          </DockPanel>
+          <ProgressBar IsIndeterminate="{Binding Enviando}" Height="3" MinHeight="3" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="sectionTitle" Text="RECEBIDOS" Margin="0,0,0,6" />
+      <Border Classes="linha">
+        <StackPanel Spacing="10">
+          <ItemsControl ItemsSource="{Binding Recebidos}" IsVisible="{Binding TemRecebidos}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Recebido">
+                <DockPanel Margin="0,2">
+                  <TextBlock DockPanel.Dock="Right" Classes="faint" FontSize="12" Text="{Binding Tamanho}" />
+                  <TextBlock Text="{Binding Nome}" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="dica" Text="{Binding TextoDosRecebidos}" IsVisible="{Binding !TemRecebidos}" />
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+            <TextBlock Classes="dim" FontSize="12" VerticalAlignment="Center" Text="{Binding PastaDeRecebidos, StringFormat='Salvar em {0}'}" ToolTip.Tip="{Binding PastaDeRecebidos}" />
+            <Button Grid.Column="1" Classes="redonda cinza" Command="{Binding LerRecebidosCommand}" ToolTip.Tip="Ver se chegou algo" Margin="8,0,0,0">
+              <TextBlock Classes="glifo" Text="{x:Static c:Glifos.Atualizar}" />
+            </Button>
+            <Button Grid.Column="2" Classes="pilula cinza" Command="{Binding TrocarPastaCommand}" Margin="8,0,0,0">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Pasta}" Texto="Trocar a pasta…" />
+            </Button>
+            <Button Grid.Column="3" Classes="pilula verde" Command="{Binding ReceberCommand}" Margin="8,0,0,0">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Receber}" Texto="Receber" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="sectionTitle" Text="ENVIAR PARA" Margin="0,8,0,6" />
+      <ItemsControl ItemsSource="{Binding Destinos}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DispositivoVm">
+            <Border Classes="linha">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Classes="glifo cinza" FontSize="18" Text="{Binding Glifo}" Margin="0,0,14,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Classes="nome" Text="{Binding Nome}" />
+                  <TextBlock Classes="faint" FontSize="12" VerticalAlignment="Center" Text="{Binding PorQueNaoRecebe}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="pilula laranja" Command="{Binding EnviarCommand}">
+                  <c:ComIcone Glifo="{x:Static c:Glifos.Arquivos}" Texto="Enviar…" />
+                </Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="dica" Text="Nenhum outro dispositivo na rede." IsVisible="{Binding !Destinos.Count}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

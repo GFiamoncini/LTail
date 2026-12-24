@@ -1,0 +1,128 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:LTail.Controls"
+        xmlns:v="using:LTail.Views"
+        xmlns:vm="using:LTail.ViewModels"
+        x:Class="LTail.Views.MainWindow"
+        x:DataType="vm:JanelaViewModel"
+        Title="LTail" Icon="avares://LTail/Assets/ltail.png"
+        Width="940" Height="640" MinWidth="760" MinHeight="460"
+        Background="{DynamicResource BgPanel}">
+  <Panel>
+    <Grid ColumnDefinitions="200,*" RowDefinitions="*,Auto" Margin="10">
+
+      <!-- à esquerda: a conexão e as seções -->
+      <DockPanel Grid.RowSpan="2" Margin="0,0,10,0">
+        <StackPanel DockPanel.Dock="Top" Margin="10,6,4,14" Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Classes="estado" Classes.ligado="{Binding Conectado}" Classes.espera="{Binding EmEspera}" Classes.erro="{Binding ComErro}" />
+            <TextBlock Name="Situacao" Classes="nome" FontSize="14" Text="{Binding TextoDaSituacao}" />
+          </StackPanel>
+          <TextBlock Classes="faint" FontSize="12" Text="{Binding NomeDaRede}" ToolTip.Tip="{Binding NomeDaRede}"
+                     IsVisible="{Binding NomeDaRede, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Name="Conectar" Classes="verde" HorizontalAlignment="Stretch" IsVisible="{Binding PodeConectar}" Command="{Binding ConectarCommand}">
+            <c:ComIcone Glifo="{x:Static c:Glifos.Ligar}" Texto="Conectar" />
+          </Button>
+          <Button Name="Desconectar" Classes="cinza" HorizontalAlignment="Stretch" IsVisible="{Binding PodeDesconectar}" Command="{Binding DesconectarCommand}">
+            <c:ComIcone Glifo="{x:Static c:Glifos.Ligar}" Texto="Desconectar" />
+          </Button>
+          <Button Name="Entrar" Classes="verde" HorizontalAlignment="Stretch" IsVisible="{Binding PodeEntrar}" Command="{Binding EntrarCommand}">
+            <c:ComIcone Glifo="{x:Static c:Glifos.Conta}" Texto="Entrar…" />
+          </Button>
+          <Button Classes="verde" HorizontalAlignment="Stretch" IsVisible="{Binding SemServico}" Command="{Binding IniciarServicoCommand}">
+            <c:ComIcone Glifo="{x:Static c:Glifos.Ligar}" Texto="Iniciar o serviço" />
+          </Button>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="10,8,4,4" Spacing="2">
+          <TextBlock Classes="faint" FontSize="11" Text="{Binding VersaoDoTailscale}" />
+          <TextBlock Classes="faint" FontSize="11" Text="{x:Static vm:JanelaViewModel.VersaoDoLTail}" />
+        </StackPanel>
+
+        <ListBox Name="Secoes" Classes="secoes" ItemsSource="{Binding Secoes}" SelectedIndex="{Binding Secao}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:Secao">
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="10,7">
+                <TextBlock Classes="glifo" FontSize="13" Text="{Binding Glifo}" />
+                <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- à direita: o que pede atenção e a tela escolhida -->
+      <DockPanel Grid.Column="1">
+        <Border DockPanel.Dock="Top" Classes="faixa" Margin="0,0,0,10" IsVisible="{Binding Entrando}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="pilula cinza" Command="{Binding CancelarLoginCommand}" Content="Cancelar" Margin="8,0,0,0" />
+            <Button DockPanel.Dock="Right" Classes="pilula azul" Command="{Binding AbrirLoginCommand}" Margin="8,0,0,0"
+                    IsVisible="{Binding EnderecoDeLogin, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Abrir}" Texto="Abrir a página" />
+            </Button>
+            <TextBlock Text="Esperando você entrar pelo navegador…" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+        <Border Name="FaixaDaSituacao" DockPanel.Dock="Top" Classes="faixa" Margin="0,0,0,10" IsVisible="{Binding TemAvisoDaSituacao}">
+          <TextBlock Text="{Binding AvisoDaSituacao}" TextWrapping="Wrap" TextTrimming="None" />
+        </Border>
+        <Border Name="FaixaDaPermissao" DockPanel.Dock="Top" Classes="faixa" Margin="0,0,0,10" IsVisible="{Binding SemPermissao}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="pilula amarelo" Margin="12,0,0,0" Command="{Binding AutorizarCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Cadeado}" Texto="Autorizar…" />
+            </Button>
+            <TextBlock TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center"
+                       Text="Por enquanto dá só para ver: o Tailscale ainda não deixa seu usuário mudar nada." />
+          </DockPanel>
+        </Border>
+
+        <Border Classes="tela">
+          <Panel>
+            <v:DispositivosView IsVisible="{Binding NosDispositivos}" />
+            <v:SaidaView IsVisible="{Binding NaSaida}" />
+            <v:ArquivosView IsVisible="{Binding NosArquivos}" />
+            <v:DiagnosticoView IsVisible="{Binding NoDiagnostico}" />
+            <v:PreferenciasView IsVisible="{Binding NasPreferencias}" />
+            <v:ContaView IsVisible="{Binding NaConta}" />
+          </Panel>
+        </Border>
+      </DockPanel>
+
+      <!-- o aviso do rodapé, como o do GRepos: a borda diz se deu certo antes de se ler -->
+      <Border Name="Aviso" Grid.Row="1" Grid.Column="1" Classes="card" Margin="0,10,0,0" Padding="12,7" IsVisible="{Binding TemAviso}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="redonda pequena cinza" Margin="8,0,0,0" VerticalAlignment="Top" Command="{Binding FecharAvisoCommand}" ToolTip.Tip="Fechar o aviso">
+            <TextBlock Classes="glifo" Text="{x:Static c:Glifos.Fechar}" />
+          </Button>
+          <TextBlock DockPanel.Dock="Left" Classes="glifo verde" Text="{x:Static c:Glifos.Confirmar}" Margin="0,0,8,0" IsVisible="{Binding !AvisoDeErro}" />
+          <TextBlock DockPanel.Dock="Left" Classes="glifo vermelho" Text="{x:Static c:Glifos.Alerta}" Margin="0,0,8,0" IsVisible="{Binding AvisoDeErro}" />
+          <ScrollViewer MaxHeight="110">
+            <SelectableTextBlock Text="{Binding Aviso}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Text}" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- as perguntas, por cima da janela -->
+    <Border Name="CamadaDaPergunta" Background="#99000000" IsVisible="{Binding TemPergunta}">
+      <ContentControl Name="ConteudoDaPergunta" Content="{Binding Pergunta}" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:Dialogo">
+            <Border Classes="card" Padding="20,18" Width="430">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Classes="dim" Text="{Binding Mensagem}" TextWrapping="Wrap" TextTrimming="None" />
+                <TextBox Name="CampoDaPergunta" Text="{Binding Texto}" Watermark="{Binding Dica}" IsVisible="{Binding PedeTexto}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,6,0,0">
+                  <Button Classes="cinza" Content="Cancelar" IsCancel="True" Command="{Binding CancelarCommand}" />
+                  <Button Name="OkDaPergunta" Classes.vermelho="{Binding Perigo}" Classes.azul="{Binding !Perigo}"
+                          Content="{Binding Ok}" IsDefault="True" Command="{Binding ConfirmarCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+  </Panel>
+</Window>

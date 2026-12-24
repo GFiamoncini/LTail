@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:LTail.Controls" xmlns:vm="using:LTail.ViewModels" xmlns:v="using:LTail.Views"
+             x:Class="LTail.Views.DiagnosticoView" x:DataType="vm:JanelaViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="22,18,22,14">
+      <DockPanel Margin="0,0,0,14">
+        <Button DockPanel.Dock="Right" Classes="pilula azul" Command="{Binding DiagnosticarCommand}">
+          <c:ComIcone Glifo="{x:Static c:Glifos.Atualizar}" Texto="Medir de novo" />
+        </Button>
+        <TextBlock Classes="titulo" Text="Diagnóstico" />
+      </DockPanel>
+
+      <StackPanel IsVisible="{Binding TemAvisosDeSaude}" Margin="0,0,0,8">
+        <TextBlock Classes="sectionTitle" Text="AVISOS DO TAILSCALE" Margin="0,0,0,6" />
+        <ItemsControl ItemsSource="{Binding AvisosDeSaude}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border Classes="faixa" Margin="0,0,0,8">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" TextTrimming="None" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <TextBlock Classes="dica" Text="{Binding TextoDoDiagnostico}" Margin="0,0,0,10"
+                 IsVisible="{Binding TextoDoDiagnostico, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <StackPanel IsVisible="{Binding Rede.Count}">
+        <TextBlock Classes="sectionTitle" Text="REDE" Margin="0,0,0,6" />
+        <Border Classes="linha">
+          <ItemsControl ItemsSource="{Binding Rede}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Item">
+                <Grid ColumnDefinitions="22,150,*" Margin="0,3">
+                  <TextBlock Classes="glifo verde" FontSize="12" Text="{x:Static c:Glifos.Confirmar}" IsVisible="{Binding Bom}" />
+                  <TextBlock Classes="glifo amarelo" FontSize="12" Text="{x:Static c:Glifos.Alerta}" IsVisible="{Binding !Bom}" />
+                  <TextBlock Grid.Column="1" Classes="dim" Text="{Binding Nome}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Valor}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding Regioes.Count}">
+        <TextBlock Classes="sectionTitle" Text="RELAYS MAIS PRÓXIMOS" Margin="0,8,0,6" />
+        <Border Classes="linha">
+          <ItemsControl ItemsSource="{Binding Regioes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Regiao">
+                <Grid ColumnDefinitions="172,*,80" Margin="0,4">
+                  <TextBlock Text="{Binding Nome}" Classes.azul="{Binding Preferida}" />
+                  <ProgressBar Grid.Column="1" Value="{Binding Parte}" Maximum="100" Height="6" MinHeight="6" MinWidth="40" CornerRadius="3"
+                               VerticalAlignment="Center" Background="{DynamicResource BgActive}" />
+                  <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Latencia}" HorizontalAlignment="Right" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <TextBlock Classes="dica" Text="O relay (DERP) só carrega o tráfego quando dois dispositivos não conseguem se ligar direto. O azul é o que este computador usa." />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
