@@ -8,6 +8,9 @@ using LTail.Views;
 [assembly: AvaloniaTestApplication(typeof(LTail.Testes.AppDeTeste))]
 [assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 
+// os testes são do Linux (sockets, modo dos arquivos)
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("linux")]
+
 namespace LTail.Testes;
 
 /// <summary>O LTail sem tela de verdade: o Avalonia headless desenhando com o Skia. Nada abre no desktop.</summary>
@@ -140,4 +143,6 @@ internal sealed class AmbienteFalso : IAmbiente
     public Task<IReadOnlyList<string>> EscolherArquivosAsync() => Task.FromResult<IReadOnlyList<string>>(Arquivos);
     public Task<string?> EscolherPastaAsync(string atual) => Task.FromResult<string?>(null);
     public void AplicarTema(string tema) => Tema = tema;
+    public readonly List<string> Reinicios = [];
+    public void Reiniciar(string executavel) => Reinicios.Add(executavel);
 }

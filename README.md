@@ -12,10 +12,13 @@ Gerencia o Tailscale deste computador (Linux), no visual do GTerm, do GRepos e d
 ## Instalar
 
 ```bash
-./publicar.sh    # ~/.local/opt/LTail, o comando ltail e o atalho no menu
+./publicar.sh --release    # a última versão do GitHub, sem compilar
+./publicar.sh              # compila daqui (precisa do .NET SDK 10)
 ```
 
-Precisa do Tailscale instalado e, para compilar, do .NET SDK 10.
+Os dois põem o LTail em `~/.local/opt/LTail`, com o comando `ltail` e o atalho no menu. Precisa do Tailscale instalado.
+
+Uma vez por dia o LTail procura versão nova e avisa na lateral; o clique instala. Dá para desligar em Preferências.
 
 ## Permissão
 

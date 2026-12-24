@@ -11,4 +11,6 @@ public interface IAmbiente
     Task<IReadOnlyList<string>> EscolherArquivosAsync();
     Task<string?> EscolherPastaAsync(string atual);
     void AplicarTema(string tema);
+    /// <summary>Abre este executável e fecha o LTail de agora. Estoura se não conseguiu abrir (e então nada fecha).</summary>
+    void Reiniciar(string executavel);
 }

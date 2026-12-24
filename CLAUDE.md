@@ -10,7 +10,9 @@ com o usuário em português do Brasil; o código também é em português, como
 ```bash
 dotnet test                              # xUnit + Avalonia.Headless; nada abre na tela
 LTAIL_FOTOS=/tmp/fotos dotnet test       # grava as fotos das telas, para conferir o visual
-./publicar.sh                            # compila e instala
+LTAIL_REDE_DE_TESTE=1 dotnet test --filter Atualiza_pela_release_de_verdade   # baixa e troca pela última release
+./publicar.sh                            # compila, carimba a versão pelas tags e instala
+./publicar.sh --release                  # instala a última release do GitHub, sem compilar
 ```
 
 Contra um tailscaled de verdade, **nunca o do sistema** (os testes mudam as preferências): um isolado, sem root nem conta.
@@ -22,7 +24,18 @@ LTAIL_SOCKET_DE_TESTE=$D/s.sock dotnet test --filter DeVerdadeTests   # exige o 
 LTAIL_SOCKET=$D/s.sock LTAIL_HOME=$D dotnet run --project src/LTail   # o app nele (abre janela: avise antes)
 ```
 
+## Versão, release e atualização
+
+O esquema do LTerm. A versão vem **só das tags** `1.0.0.N`: o workflow e o `publicar.sh` passam
+`VersionPrefix`/`VersionSuffix`; build sem carimbo é "build local" e não se atualiza. Push de tag gera a Release com
+`LTail-<tag>-linux-x64` (o app acha o arquivo por esse nome); o texto sai da seção da tag no `NOTAS-DA-VERSAO.md`
+(escreva antes da tag). O app consulta uma vez por dia **pela página, não pela API** (a cota dela sem login é da rede
+toda) e troca o executável por renomeação. Reiniciar solta o socket antes, senão o novo chamaria o que está fechando.
+O repositório precisa ser público: o app baixa sem token.
+
 ## Estrutura
+
+- `Servicos/Atualizador` — cópia do do LTerm: correção feita num vale para o outro.
 
 - `Tailscale/` — `Servico` (LocalAPI no socket para ler, o comando `tailscale` para mudar), `Modelos` (só os campos
   usados), `Formatos` (textos).

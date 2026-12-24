@@ -102,6 +102,22 @@ public class JanelaTests
     }
 
     [AvaloniaFact]
+    public async Task Pilula_da_atualizacao_aparece_na_lateral()
+    {
+        var fonte = new FonteDeAtualizacao { VersaoEmUso = () => "1.0.0.1", Consultar = () => Task.FromResult<Servicos.Release?>(new("1.0.0.2", "", "", [])) };
+        var j = new MainWindow(_s, new Config { Altura = 860 }, new AmbienteFalso(), fonte);
+        j.Show();
+        await j.Vm.AtualizarAsync();
+        Assert.False(j.FindControl<Button>("Pilula")!.IsVisible);
+        j.Vm.Secao = JanelaViewModel.SecaoPreferencias;
+        await j.Vm.ProcurarAtualizacaoCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(j.FindControl<Button>("Pilula")!.IsVisible);
+        Foto(j, "atualizacao");
+        j.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Menu_do_dispositivo_abre_com_as_acoes()
     {
         var j = await Abrir();

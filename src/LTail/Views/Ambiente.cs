@@ -42,6 +42,22 @@ public sealed class Ambiente(Window janela) : IAmbiente
 
     public void AplicarTema(string tema) => App.AplicarTema(tema);
 
+    public void Reiniciar(string executavel)
+    {
+        // o socket sai antes: senão o novo acharia este, que está fechando, o chamaria para a frente e sairia
+        Instancia.Parar();
+        try
+        {
+            Servicos.Atualizador.Abrir(executavel, null);
+        }
+        catch
+        {
+            if (janela is MainWindow principal) Instancia.Servir(principal.TrazerParaFrente);
+            throw;
+        }
+        janela.Close();
+    }
+
     private static bool Iniciar(string programa, IReadOnlyList<string> args)
     {
         try

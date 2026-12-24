@@ -19,6 +19,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            Servicos.Atualizador.LimparAntigo();
             var config = Config.Ler();
             AplicarTema(config.Tema);
             var janela = new MainWindow(new Servico(Environment.GetEnvironmentVariable("LTAIL_SOCKET")), config);

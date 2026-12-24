@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LTail.Controls;
+using LTail.Servicos;
 using LTail.Tailscale;
 
 namespace LTail.ViewModels;
@@ -12,7 +13,8 @@ public sealed record Secao(string Glifo, string Nome);
 
 /// <summary>
 /// A janela inteira: o estado do Tailscale, consultado a cada poucos segundos, e o que se pode fazer. Cada tela
-/// tem a sua parte num arquivo (.Dispositivos, .Saida, .Arquivos, .Preferencias, .Diagnostico, .Conta).
+/// tem a sua parte num arquivo (.Dispositivos, .Saida, .Arquivos, .Preferencias, .Diagnostico, .Conta);
+/// .Atualizacao é a do próprio LTail.
 /// </summary>
 public sealed partial class JanelaViewModel : ObservableObject
 {
@@ -24,8 +26,10 @@ public sealed partial class JanelaViewModel : ObservableObject
     // muda a cada comando: a consulta que começou antes dele traz o estado velho e é jogada fora
     private int _geracao;
 
-    public JanelaViewModel(IServico servico, IAmbiente ambiente, Config config)
+    public JanelaViewModel(IServico servico, IAmbiente ambiente, Config config, FonteDeAtualizacao? fonte = null)
     {
+        _fonte = fonte ?? new FonteDeAtualizacao();
+        _avisarAtualizacao = config.AvisarAtualizacao;
         _servico = servico;
         _ambiente = ambiente;
         _config = config;
@@ -113,7 +117,7 @@ public sealed partial class JanelaViewModel : ObservableObject
     [ObservableProperty] private string? _enderecoDeLogin;
 
     public static string VersaoDoLTail { get; } =
-        "LTail " + (typeof(JanelaViewModel).Assembly.GetName().Version?.ToString(3) ?? "");
+        "LTail " + (Atualizador.VersaoEmUso is { Length: > 0 } v ? v : "(build local)");
 
     /// <summary>A consulta do relógio: se já há uma em andamento, esta não faz falta.</summary>
     public async Task ConsultarAsync()

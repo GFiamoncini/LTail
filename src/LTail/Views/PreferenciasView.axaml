@@ -35,6 +35,25 @@
         </StackPanel>
       </Border>
 
+      <TextBlock Classes="sectionTitle" Text="O LTAIL" Margin="0,8,0,6" />
+      <Border Classes="linha">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="nome" Text="Avisar quando sair versão nova do LTail" />
+              <TextBlock Classes="dica" Text="Consulta o GitHub uma vez por dia. Instalar é sempre com o seu clique." />
+            </StackPanel>
+            <ToggleSwitch Name="Avisar" Grid.Column="1" Margin="16,0,-12,0" IsChecked="{Binding AvisarAtualizacao}" />
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="pilula azul" Command="{Binding ProcurarAtualizacaoCommand}">
+              <c:ComIcone Glifo="{x:Static c:Glifos.Atualizar}" Texto="Procurar agora" />
+            </Button>
+            <TextBlock Classes="dica" VerticalAlignment="Center" Text="{Binding TextoDaAtualizacao}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
       <TextBlock Classes="sectionTitle" Text="APARÊNCIA" Margin="0,8,0,6" />
       <!-- sem o AutoScroll: a lista puxava a tela até ela, e as Preferências abriam no fim -->
       <ListBox Classes="segmento" AutoScrollToSelectedItem="False" ItemsSource="{Binding NomesDosTemas}" SelectedIndex="{Binding Tema}">

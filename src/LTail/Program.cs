@@ -7,6 +7,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // guardado já: depois de uma atualização o /proc/self/exe aponta para o ".old"
+        Servicos.Atualizador.Executavel = Environment.ProcessPath;
         if (args.Contains("--version"))
         {
             Console.WriteLine(ViewModels.JanelaViewModel.VersaoDoLTail);

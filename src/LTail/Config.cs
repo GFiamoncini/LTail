@@ -13,6 +13,12 @@ public sealed class Config
     /// <summary>O último usuário do SSH em cada dispositivo, pelo ID dele.</summary>
     public Dictionary<string, string> UsuariosDeSsh { get; set; } = [];
 
+    /// <summary>Consultar uma vez por dia se saiu versão nova do LTail.</summary>
+    public bool AvisarAtualizacao { get; set; } = true;
+    /// <summary>A última consulta e a tag que ela deu.</summary>
+    public DateTimeOffset? UltimaChecagem { get; set; }
+    public string? UltimaTagVista { get; set; }
+
     private static readonly JsonSerializerOptions Opcoes = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private static string Arquivo => Path.Combine(

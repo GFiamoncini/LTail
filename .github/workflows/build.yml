@@ -1,0 +1,151 @@
+name: build
+
+# Todo push na main compila, roda os testes e deixa o executável como artefato da execução (some
+# depois de 30 dias). Um push de tag no formato 1.0.0.N faz o mesmo e ainda cria a Release, de onde
+# o LTail instalado se atualiza (Servicos/Atualizador.cs procura o arquivo terminado em -linux-x64).
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+.[0-9]+']
+    # Commit só de texto não muda o executável. O filtro de caminho não vale para push de tag, então
+    # uma tag sempre gera a Release.
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Dois pushes seguidos na main: o build do primeiro já nasceu velho e é cancelado. Build de tag nunca
+# é cancelado, porque dele sai a Release.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      # fetch-depth 0 traz o histórico e as tags; sem elas o git describe não acha a última versão.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # xunit + Avalonia.Headless: as telas desenham de verdade (Skia), com um tailscaled de mentira.
+      - name: Testes
+        run: dotnet test -c Release --nologo
+
+      # A versão vem das tags. No build da tag ela é a própria tag. Fora dela é a última tag mais
+      # "dev.N", N sendo os commits desde então: o arquivo continua 1.0.0.3 e o nome fica
+      # 1.0.0.3-dev.5, para não parecer uma versão lançada. Sem tag nenhuma, 0.0.0.0-dev.N.
+      - name: Calcular a versão
+        id: versao
+        run: |
+          padrao='[0-9]*.[0-9]*.[0-9]*.[0-9]*'
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            prefixo="$GITHUB_REF_NAME"
+            sufixo=""
+          else
+            if ultima=$(git describe --tags --abbrev=0 --match "$padrao" 2>/dev/null); then
+              prefixo="$ultima"
+              commits=$(git rev-list --count "$ultima..HEAD")
+            else
+              prefixo=0.0.0.0
+              commits=$(git rev-list --count HEAD)
+            fi
+            sufixo=""
+            [ "$commits" -gt 0 ] && sufixo="dev.$commits"
+          fi
+
+          # a versão do arquivo são quatro números de 0 a 65535; fora disso o compilador recusa, e o
+          # erro aqui é mais claro que o dele
+          if ! [[ "$prefixo" =~ ^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$ ]]; then
+            echo "::error::versão inválida: '$prefixo' (esperado 1.0.0.N)"; exit 1
+          fi
+          for n in ${prefixo//./ }; do
+            if [ "$n" -gt 65535 ]; then echo "::error::versão inválida: '$prefixo'"; exit 1; fi
+          done
+
+          versao="$prefixo${sufixo:+-$sufixo}"
+          {
+            echo "VERSION_PREFIX=$prefixo"
+            echo "VERSION_SUFFIX=$sufixo"
+            echo "VERSION=$versao"
+          } >> "$GITHUB_ENV"
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          echo "versão: $versao"
+
+      # Autocontido e de arquivo único: o LTail instalado se troca por este arquivo, e ele não pode
+      # depender de .NET instalado nem de bibliotecas soltas ao lado (o Skia e o HarfBuzz nativos vão
+      # dentro, pelo IncludeNativeLibrariesForSelfExtract).
+      - name: Publicar
+        run: >
+          dotnet publish src/LTail/LTail.csproj -c Release -r linux-x64
+          --self-contained true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
+          "-p:VersionPrefix=$VERSION_PREFIX" "-p:VersionSuffix=$VERSION_SUFFIX"
+          -o "$RUNNER_TEMP/publish"
+
+      # O nome termina em "-linux-x64": é por esse fim que o app acha, na Release, o arquivo com que
+      # se atualiza. E a versão carimbada tem de ser a esperada, senão ele nunca se atualizaria.
+      - name: Nomear e conferir o executável
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          cp "$RUNNER_TEMP/publish/LTail" "$RUNNER_TEMP/dist/LTail-$VERSION-linux-x64"
+          chmod +x "$RUNNER_TEMP/dist/LTail-$VERSION-linux-x64"
+          ls -lh "$RUNNER_TEMP/dist"
+          carimbo=$("$RUNNER_TEMP/dist/LTail-$VERSION-linux-x64" --version)
+          echo "$carimbo"
+          [ "$carimbo" = "LTail $VERSION" ] || { echo "::error::o executável diz '$carimbo', esperado 'LTail $VERSION'"; exit 1; }
+
+      # Build de tag não sobe artefato: o mesmo arquivo vai para a Release, que é permanente.
+      - name: Artefato
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: LTail-${{ env.VERSION }}-linux-x64
+          path: ${{ runner.temp }}/dist/LTail-${{ env.VERSION }}-linux-x64
+          if-no-files-found: error
+          retention-days: 30
+
+      # As notas: o que está na seção da versão em NOTAS-DA-VERSAO.md, se houver; senão os assuntos
+      # dos commits desde a tag anterior.
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          notas="$RUNNER_TEMP/notas.md"
+          secao=$(awk -v v="$tag" '
+            /^## / { dentro = ($2 == v); next }
+            dentro { print }
+          ' NOTAS-DA-VERSAO.md | sed '/./,$!d')
+          {
+            echo "## Instalar ou atualizar"
+            echo
+            echo "O LTail já instalado avisa no canto de baixo da lateral e se atualiza. Para instalar do zero, baixe"
+            echo "\`LTail-$tag-linux-x64\` e rode \`./publicar.sh --arquivo LTail-$tag-linux-x64\` num clone do"
+            echo "repositório (ou só \`chmod +x\` e execute)."
+            echo
+            if [ -n "$secao" ]; then
+              echo "## O que mudou"
+              echo
+              echo "$secao"
+            else
+              anterior=$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*.[0-9]*' "$tag^" 2>/dev/null || true)
+              echo "## Mudanças${anterior:+ desde $anterior}"
+              echo
+              git log --no-merges --pretty='format:- %s' ${anterior:+$anterior..}"$tag"
+              echo
+            fi
+          } > "$notas"
+          cat "$notas"
+          gh release create "$tag" "$RUNNER_TEMP/dist/LTail-$tag-linux-x64" \
+            --title "LTail $tag" --notes-file "$notas" --verify-tag

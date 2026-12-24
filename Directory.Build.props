@@ -1,7 +1,7 @@
 <Project>
-  <!-- Versão única do LTail. Subiu a versão? Escreva o que mudou em NOTAS-DA-VERSAO.md. -->
+  <!-- A versão não fica aqui: vem das tags (1.0.0.N), carimbada pelo workflow (VersionPrefix e VersionSuffix) e
+       pelo publicar.sh. Build sem carimbo é "build local" e não se atualiza. -->
   <PropertyGroup>
-    <Version>0.1.0</Version>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

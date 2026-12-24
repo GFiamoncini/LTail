@@ -12,6 +12,7 @@ public partial class MainWindow : Window
 {
     private static readonly TimeSpan NaFrente = TimeSpan.FromSeconds(3), Atras = TimeSpan.FromSeconds(15);
     private readonly DispatcherTimer _relogio = new() { Interval = NaFrente };
+    private readonly DispatcherTimer _atualizacao = new() { Interval = TimeSpan.FromSeconds(8) };
     private readonly Config _config;
 
     public JanelaViewModel Vm { get; }
@@ -19,10 +20,10 @@ public partial class MainWindow : Window
     // o carregador do XAML quer um construtor sem parâmetros
     public MainWindow() : this(new Servico(), new Config()) { }
 
-    public MainWindow(IServico servico, Config config, IAmbiente? ambiente = null)
+    public MainWindow(IServico servico, Config config, IAmbiente? ambiente = null, FonteDeAtualizacao? fonte = null)
     {
         _config = config;
-        Vm = new JanelaViewModel(servico, ambiente ?? new Ambiente(this), config);
+        Vm = new JanelaViewModel(servico, ambiente ?? new Ambiente(this), config, fonte);
         DataContext = Vm;
         InitializeComponent();
         Width = Math.Max(MinWidth, config.Largura);
@@ -32,6 +33,12 @@ public partial class MainWindow : Window
         {
             // minimizada, ninguém está olhando
             if (WindowState != WindowState.Minimized) await Vm.ConsultarAsync();
+        };
+        // a primeira logo depois de abrir; depois, de 3 em 3 horas (o Vm só vai à rede uma vez por dia)
+        _atualizacao.Tick += async (_, _) =>
+        {
+            _atualizacao.Interval = TimeSpan.FromHours(3);
+            await Vm.VerificarAtualizacaoAsync(pedida: false);
         };
         Vm.PropertyChanged += (_, e) =>
         {
@@ -44,6 +51,7 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
         _relogio.Start();
+        _atualizacao.Start();
         await Vm.ConsultarAsync();
     }
 
@@ -51,6 +59,7 @@ public partial class MainWindow : Window
     {
         base.OnClosing(e);
         _relogio.Stop();
+        _atualizacao.Stop();
         if (WindowState != WindowState.Normal) return;
         (_config.Largura, _config.Altura) = (Width, Height);
         _config.Gravar();
